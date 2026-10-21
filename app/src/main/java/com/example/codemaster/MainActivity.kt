@@ -3,253 +3,252 @@ package com.example.codemaster
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-data class QuizQuestion(
-    val question: String,
-    val options: List<String>,
-    val correctAnswer: Int,
-    val explanation: String
-)
-
-val questions = listOf(
-    QuizQuestion(
-        question = "Which language is used to develop Android apps in this project?",
-        options = listOf("HTML", "Kotlin", "SQL", "CSS"),
-        correctAnswer = 1,
-        explanation = "Kotlin is a programming language commonly used to develop Android apps."
-    ),
-    QuizQuestion(
-        question = "Which data type stores true or false values in Kotlin?",
-        options = listOf("String", "Int", "Boolean", "Double"),
-        correctAnswer = 2,
-        explanation = "Boolean stores one of two values: true or false."
-    ),
-    QuizQuestion(
-        question = "Which keyword declares a read-only variable in Kotlin?",
-        options = listOf("var", "val", "fun", "class"),
-        correctAnswer = 1,
-        explanation = "The val keyword declares a reference that cannot be reassigned."
-    )
-)
+import com.example.codemaster.data.repository.QuizRepository
+import com.example.codemaster.ui.screens.HomeScreen
+import com.example.codemaster.ui.screens.QuizScreen
+import com.example.codemaster.ui.screens.ResultScreen
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import com.example.codemaster.data.model.QuizQuestion
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
-            MaterialTheme {
-                CodeMasterApp()
-            }
+            CodeMasterApp()
         }
     }
 }
 
 @Composable
 fun CodeMasterApp() {
-    var onQuizScreen by remember { mutableStateOf(false) }
+    var currentScreen by remember { mutableStateOf("home") }
+    var selectedCategory by remember { mutableStateOf("Mixed") }
+    var selectedDifficulty by remember { mutableStateOf("Easy") }
     var questionIndex by remember { mutableIntStateOf(0) }
     var selectedAnswer by remember { mutableIntStateOf(-1) }
     var answerChecked by remember { mutableStateOf(false) }
     var score by remember { mutableIntStateOf(0) }
-    var quizFinished by remember { mutableStateOf(false) }
+    var incorrectQuestions by remember {
+        mutableStateOf<List<QuizQuestion>>(emptyList())
+    }
+    var noQuestionsMessage by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var isReviewingIncorrect by remember {
+        mutableStateOf(false)
+    }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            if (!onQuizScreen) {
-                Text(
-                    text = "CodeMaster",
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold
-                )
+    var reviewQuestionIndex by remember {
+        mutableIntStateOf(0)
+    }
 
-                Spacer(modifier = Modifier.height(8.dp))
+    var reviewScore by remember {
+        mutableIntStateOf(0)
+    }
 
-                Text("Test your programming knowledge!")
+    val preferences = remember(context) {
+        context.getSharedPreferences(
+            "codemaster_prefs",
+            Context.MODE_PRIVATE
+        )
+    }
 
-                Spacer(modifier = Modifier.height(32.dp))
+    var highScorePercent by remember {
+        mutableIntStateOf(0)
+    }
 
-                Button(
-                    onClick = {
-                        onQuizScreen = true
+    LaunchedEffect(selectedCategory, selectedDifficulty) {
+        highScorePercent = preferences.getInt(
+            "high_score_${selectedCategory}_${selectedDifficulty}",
+            0
+        )
+    }
+
+    val activeQuestions = QuizRepository.questions.filter { question ->
+        (selectedCategory == "Mixed" ||
+                question.category == selectedCategory) &&
+                question.difficulty == selectedDifficulty
+    }
+
+    val questionsToShow = if (isReviewingIncorrect) {
+        incorrectQuestions
+    } else {
+        activeQuestions
+    }
+
+    val currentQuestion = questionsToShow.getOrNull(
+        if (isReviewingIncorrect) reviewQuestionIndex else questionIndex
+    )
+
+    when (currentScreen) {
+        "home" -> {
+            HomeScreen(
+                categories = QuizRepository.categories,
+                difficulties = QuizRepository.difficulties,
+                selectedCategory = selectedCategory,
+                selectedDifficulty = selectedDifficulty,
+                onCategorySelected = { selectedCategory = it },
+                onDifficultySelected = { selectedDifficulty = it },
+                noQuestionsMessage = noQuestionsMessage,
+
+
+                onStartQuiz = {
+                    val matchingQuestions = QuizRepository.questions.filter { question ->
+                        (selectedCategory == "Mixed" ||
+                                question.category == selectedCategory) &&
+                                question.difficulty == selectedDifficulty
                     }
-                ) {
-                    Text("Start Quiz")
-                }
-            } else if (quizFinished) {
-                Text(
-                    text = "Quiz Complete!",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold
-                )
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "Your score: $score / ${questions.size}",
-                    fontSize = 22.sp
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = {
+                    if (matchingQuestions.isNotEmpty()) {
                         questionIndex = 0
                         selectedAnswer = -1
                         answerChecked = false
                         score = 0
-                        quizFinished = false
+                        incorrectQuestions = emptyList()
+                        noQuestionsMessage = false
+                        currentScreen = "quiz"
+                    } else {
+                        noQuestionsMessage = true
                     }
-                ) {
-                    Text("Try Again")
                 }
 
-                OutlinedButton(
-                    onClick = {
-                        onQuizScreen = false
-                        questionIndex = 0
-                        selectedAnswer = -1
-                        answerChecked = false
-                        score = 0
-                        quizFinished = false
-                    }
-                ) {
-                    Text("Home")
-                }
-            } else {
-                val currentQuestion = questions[questionIndex]
 
-                Text(
-                    text = "Question ${questionIndex + 1} of ${questions.size}",
-                    color = MaterialTheme.colorScheme.primary
-                )
+            )
+        }
 
-                Spacer(modifier = Modifier.height(20.dp))
+        "quiz" -> {
+            if (currentQuestion != null) {
+                QuizScreen(
+                    question = currentQuestion,
+                    questionNumber = if (isReviewingIncorrect) {
+                        reviewQuestionIndex + 1
+                    } else {
+                        questionIndex + 1
+                    },
+                    totalQuestions = questionsToShow.size,
+                    selectedAnswer = selectedAnswer,
+                    answerChecked = answerChecked,
 
-                Text(
-                    text = currentQuestion.question,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                    onAnswerSelected = { answer ->
+                        selectedAnswer = answer
+                    },
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                currentQuestion.options.forEachIndexed { index, option ->
-                    OutlinedButton(
-                        onClick = {
-                            if (!answerChecked) {
-                                selectedAnswer = index
+                    onCheckAnswer = {
+                        if (!answerChecked && currentQuestion != null) {
+                            if (selectedAnswer == currentQuestion.correctAnswer) {
+                                if (isReviewingIncorrect) {
+                                    reviewScore++
+                                } else {
+                                    score++
+                                }
+                            } else if (!isReviewingIncorrect) {
+                                incorrectQuestions = incorrectQuestions + currentQuestion
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = !answerChecked
-                    ) {
-                        Text(
-                            text = if (selectedAnswer == index) {
-                                "✓ $option"
+
+                            answerChecked = true
+                        }
+                    },
+
+                    onNextQuestion = {
+                        if (isReviewingIncorrect) {
+                            // Move to the next question in the review
+                            if (reviewQuestionIndex < incorrectQuestions.lastIndex) {
+                                reviewQuestionIndex++
+                                selectedAnswer = -1
+                                answerChecked = false
                             } else {
-                                option
+                                // Finish the review and return to results
+                                isReviewingIncorrect = false
+                                reviewQuestionIndex = 0
+                                selectedAnswer = -1
+                                answerChecked = false
+                                currentScreen = "result"
                             }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-
-                if (answerChecked) {
-                    val correct = selectedAnswer == currentQuestion.correctAnswer
-
-                    Text(
-                        text = if (correct) {
-                            "Correct!"
                         } else {
-                            "Incorrect. Correct answer: ${
-                                currentQuestion.options[
-                                    currentQuestion.correctAnswer
-                                ]
-                            }"
-                        },
-                        color = if (correct) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        },
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(currentQuestion.explanation)
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Button(
-                        onClick = {
-                            if (questionIndex < questions.lastIndex) {
+                            // Normal quiz navigation
+                            if (questionIndex < activeQuestions.lastIndex) {
                                 questionIndex++
                                 selectedAnswer = -1
                                 answerChecked = false
                             } else {
-                                quizFinished = true
-                            }
-                        }
-                    ) {
-                        Text(
-                            if (questionIndex == questions.lastIndex) {
-                                "See Results"
-                            } else {
-                                "Next Question"
-                            }
-                        )
-                    }
-                } else {
-                    Spacer(modifier = Modifier.height(12.dp))
+                                // Save the normal quiz high score
+                                val finalPercentage =
+                                    if (activeQuestions.isNotEmpty()) {
+                                        score * 100 / activeQuestions.size
+                                    } else {
+                                        0
+                                    }
 
-                    Button(
-                        onClick = {
-                            if (selectedAnswer != -1) {
-                                if (
-                                    selectedAnswer ==
-                                    currentQuestion.correctAnswer
-                                ) {
-                                    score++
+                                val highScoreKey =
+                                    "high_score_${selectedCategory}_${selectedDifficulty}"
+
+                                val savedHighScore = preferences.getInt(highScoreKey, 0)
+
+                                if (finalPercentage > savedHighScore) {
+                                    preferences.edit()
+                                        .putInt(highScoreKey, finalPercentage)
+                                        .apply()
                                 }
 
-                                answerChecked = true
+                                highScorePercent = maxOf(savedHighScore, finalPercentage)
+                                currentScreen = "result"
                             }
-                        },
-                        enabled = selectedAnswer != -1
-                    ) {
-                        Text("Check Answer")
+                        }
+                    },
+                )
+            } else {
+                ResultScreen(
+                    score = 0,
+                    totalQuestions = 0,
+                    highScorePercent = highScorePercent,
+                    onPlayAgain = {
+                        questionIndex = 0
+                        selectedAnswer = -1
+                        answerChecked = false
+                        score = 0
+                        currentScreen = "quiz"
+                    },
+                    onGoHome = {
+                        currentScreen = "home"
                     }
-                }
+                )
             }
+        }
+
+        "result" -> {
+            ResultScreen(
+                score = score,
+                totalQuestions = activeQuestions.size,
+                highScorePercent = highScorePercent,
+                incorrectCount = incorrectQuestions.size,
+
+                onReviewIncorrect = {
+                    isReviewingIncorrect = true
+                    reviewQuestionIndex = 0
+                    reviewScore = 0
+                    selectedAnswer = -1
+                    answerChecked = false
+                    currentScreen = "quiz"
+                },
+
+                onPlayAgain = {
+                    isReviewingIncorrect = false
+                    questionIndex = 0
+                    selectedAnswer = -1
+                    answerChecked = false
+                    score = 0
+                    incorrectQuestions = emptyList()
+                    currentScreen = "quiz"
+                },
+
+                onGoHome = {
+                    isReviewingIncorrect = false
+                    currentScreen = "home"
+                }
+            )
         }
     }
 }
