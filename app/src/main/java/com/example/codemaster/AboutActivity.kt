@@ -7,63 +7,146 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.codemaster.ui.theme.CodeMasterTheme
 
 /**
  * Displays information about the CodeMaster application.
- *
- * This is a separate Android Activity that users can open
- * from the home screen to learn about the application's features.
  */
 class AboutActivity : ComponentActivity() {
 
-    // Create the About screen when this Activity starts.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Build the screen using Jetpack Compose and Material Design.
+        // Applies the same colours and typography as the main app.
         setContent {
-            MaterialTheme {
-                // Arrange the About screen content vertically.
+            CodeMasterTheme {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    // Display the screen heading.
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     Text(
                         text = "About CodeMaster",
-                        style = MaterialTheme.typography.headlineMedium
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.primary
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Explain the main features of the application.
                     Text(
-                        text = "CodeMaster helps you practise programming " +
-                                "through interactive quizzes, difficulty levels, " +
-                                "answer explanations, score tracking, and " +
-                                "incorrect-answer review."
+                        text = "Learn. Practise. Improve.",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    // Introduction card.
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor =
+                                MaterialTheme.colorScheme.primaryContainer
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "Your coding practice companion",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
 
-                    // Close this Activity and return to the previous screen.
-                    Button(onClick = { finish() }) {
-                        Text("Back")
+                            Text(
+                                text = "CodeMaster helps you practise programming " +
+                                        "through interactive quizzes. Choose a topic, " +
+                                        "test your knowledge, and learn from your mistakes.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                     }
+
+                    // Features card.
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Text(
+                                text = "App Features",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Text(
+                                text = "Programming Categories\n" +
+                                        "Practise Kotlin, Java, HTML & CSS, or mixed questions.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Text(
+                                text = "Difficulty Levels\n" +
+                                        "Choose Easy, Medium, or Hard.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Text(
+                                text = "Learning Feedback\n" +
+                                        "Check answers and read explanations to understand the material.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Text(
+                                text = "Track Your Progress\n" +
+                                        "Save your personal best and review incorrect answers.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    // Returns the user to the previous screen.
+                    OutlinedButton(
+                        onClick = { finish() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 54.dp)
+                    ) {
+                        Text(
+                            text = "Back",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
     }
 }
-

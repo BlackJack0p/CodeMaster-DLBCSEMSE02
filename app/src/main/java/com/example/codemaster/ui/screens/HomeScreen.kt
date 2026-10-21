@@ -7,7 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -17,8 +22,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Displays the CodeMaster home screen.
- *
- * Allows users to select a quiz category and difficulty,
+ * Allows users to choose a category and difficulty,
  * start a quiz, or open the About screen.
  */
 @Composable
@@ -33,97 +37,170 @@ fun HomeScreen(
     noQuestionsMessage: Boolean,
     onAboutClick: () -> Unit
 ) {
-    // Arrange the home screen elements vertically.
+    // Allow the screen to scroll on smaller devices.
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Display the application name and introduction.
-        Text(
-            text = "CodeMaster",
-            style = MaterialTheme.typography.headlineLarge
-        )
+        // Introduction card.
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "CODEMASTER",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
 
-        Text("Test your programming knowledge!")
+                Text(
+                    text = "Level up your coding.",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
 
-        Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = "Test your programming knowledge, learn from your mistakes, and track your progress.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
 
-        // Display the available quiz categories.
+        // Category selection.
         Text(
             text = "Choose a category",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Text(
+            text = "What do you want to practise?",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         categories.forEach { category ->
+            val isSelected = selectedCategory == category
+
             OutlinedButton(
-                // Update the selected category when clicked.
                 onClick = { onCategorySelected(category) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (isSelected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    contentColor = if (isSelected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
+                )
             ) {
-                // Mark the currently selected category.
                 Text(
-                    if (selectedCategory == category) {
-                        "✓ $category"
+                    text = if (isSelected) {
+                        "✓  $category"
                     } else {
                         category
-                    }
+                    },
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
-        // Display the available difficulty levels.
+        // Difficulty selection.
         Text(
-            text = "Choose difficulty",
-            style = MaterialTheme.typography.titleMedium
+            text = "Select difficulty",
+            style = MaterialTheme.typography.titleLarge
         )
 
         difficulties.forEach { difficulty ->
+            val isSelected = selectedDifficulty == difficulty
+
             OutlinedButton(
-                // Update the selected difficulty when clicked.
                 onClick = { onDifficultySelected(difficulty) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (isSelected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    contentColor = if (isSelected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
+                )
             ) {
-                // Mark the currently selected difficulty.
                 Text(
-                    if (selectedDifficulty == difficulty) {
-                        "✓ $difficulty"
+                    text = if (isSelected) {
+                        "✓  $difficulty"
                     } else {
                         difficulty
-                    }
+                    },
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }
 
-        // Show an error if the selected combination has no questions.
+        // Display an error if no questions match the selection.
         if (noQuestionsMessage) {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer
+                )
+            ) {
+                Text(
+                    text = "No questions are available for this selection. Please choose another category or difficulty.",
+                    modifier = Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Main action.
+        Button(
+            onClick = onStartQuiz,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp)
+        ) {
             Text(
-                text = "No questions available for this selection. Please choose another category or difficulty.",
-                color = MaterialTheme.colorScheme.error
+                text = "Start Quiz",
+                style = MaterialTheme.typography.titleMedium
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Start the quiz using the selected options.
-        Button(
-            onClick = onStartQuiz,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Start Quiz")
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Open the separate About screen.
-        Button(
+        // Secondary action.
+        OutlinedButton(
             onClick = onAboutClick,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
         ) {
             Text("About CodeMaster")
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }

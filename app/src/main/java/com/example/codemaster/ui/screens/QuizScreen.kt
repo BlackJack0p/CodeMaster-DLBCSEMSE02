@@ -6,13 +6,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -36,16 +41,17 @@ fun QuizScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Shows the current question number and total questions.
+        // Displays the quiz progress.
         Text(
-            text = "Question $questionNumber of $totalQuestions",
-            style = MaterialTheme.typography.titleMedium
+            text = "QUESTION $questionNumber OF $totalQuestions",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary
         )
 
-        // Displays progress through the quiz.
         LinearProgressIndicator(
             progress = {
                 if (totalQuestions > 0) {
@@ -54,88 +60,178 @@ fun QuizScreen(
                     0f
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
         )
 
-        // Displays the current question.
+        // Displays the current question in a card.
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp)
+            ) {
+                Text(
+                    text = "Your question",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = question.question,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
         Text(
-            text = question.question,
-            style = MaterialTheme.typography.headlineSmall
+            text = "Choose your answer",
+            style = MaterialTheme.typography.titleLarge
         )
 
-        // Displays answer options and records the selected option.
+        // Highlights the selected option and prevents changes after checking.
         question.options.forEachIndexed { index, option ->
+            val isSelected = selectedAnswer == index
+
             OutlinedButton(
                 onClick = { onAnswerSelected(index) },
                 enabled = !answerChecked,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = if (selectedAnswer == index) {
-                        MaterialTheme.colorScheme.primary
+                    containerColor = if (isSelected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    contentColor = if (isSelected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    disabledContainerColor = if (isSelected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    disabledContentColor = if (isSelected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     }
                 )
             ) {
-                Text(option)
-            }
-        }
-
-        // Displays feedback after the answer has been checked.
-        if (answerChecked) {
-            val correct = selectedAnswer == question.correctAnswer
-
-            // Tells the user whether their answer was correct.
-            Text(
-                text = if (correct) {
-                    "Correct answer!"
-                } else {
-                    "Incorrect answer"
-                },
-                color = if (correct) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            // Shows the correct answer when the user is incorrect.
-            if (!correct) {
                 Text(
-                    text = "Correct answer: ${
-                        question.options.getOrNull(question.correctAnswer)
-                            ?: "Unavailable"
-                    }",
+                    text = option,
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
+        }
 
-            // Explains the answer to support learning.
-            Text(
-                text = question.explanation,
-                style = MaterialTheme.typography.bodyMedium
-            )
+        // Shows feedback and the explanation after checking the answer.
+        if (answerChecked) {
+            val correct = selectedAnswer == question.correctAnswer
 
-            // Moves to the next question or completes the quiz.
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (correct) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.errorContainer
+                    }
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = if (correct) {
+                            "Correct answer!"
+                        } else {
+                            "Not quite. Keep practising!"
+                        },
+                        style = MaterialTheme.typography.titleLarge,
+                        color = if (correct) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        }
+                    )
+
+                    if (!correct) {
+                        Text(
+                            text = "Correct answer: ${
+                                question.options.getOrNull(question.correctAnswer)
+                                    ?: "Unavailable"
+                            }",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+
+                    Text(
+                        text = "Explanation",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (correct) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        }
+                    )
+
+                    Text(
+                        text = question.explanation,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (correct) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        }
+                    )
+                }
+            }
+
+            // Advances to the next question or the results screen.
             Button(
                 onClick = onNextQuestion,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 54.dp)
             ) {
-                Text("Next Question")
+                Text(
+                    text = "Next Question",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
         } else {
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Checks the selected answer when the user taps the button.
+            // The user must select an answer before checking it.
             Button(
                 onClick = onCheckAnswer,
                 enabled = selectedAnswer >= 0,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 54.dp)
             ) {
-                Text("Check Answer")
+                Text(
+                    text = "Check Answer",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
