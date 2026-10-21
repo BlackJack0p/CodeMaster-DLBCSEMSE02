@@ -109,8 +109,8 @@ Possible future improvements include:
 
 ## 10. Author and Repository
 
-**Author:** [Your Name]
+**Author:** Juan Louis Steyn
 
 **Module:** DLBCSEMSE02 – Mobile Software Engineering II
 
-**GitHub Repository:** [Insert your GitHub repository URL here]
+**GitHub Repository:** https://github.com/BlackJack0p/CodeMaster-DLBCSEMSE02
