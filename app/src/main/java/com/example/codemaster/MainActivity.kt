@@ -204,14 +204,29 @@ fun CodeMasterApp() {
                     score = 0,
                     totalQuestions = 0,
                     highScorePercent = highScorePercent,
+                    incorrectCount = incorrectQuestions.size,
+
+                    onReviewIncorrect = {
+                        isReviewingIncorrect = true
+                        reviewQuestionIndex = 0
+                        reviewScore = 0
+                        selectedAnswer = -1
+                        answerChecked = false
+                        currentScreen = "quiz"
+                    },
+
                     onPlayAgain = {
+                        isReviewingIncorrect = false
                         questionIndex = 0
                         selectedAnswer = -1
                         answerChecked = false
                         score = 0
+                        incorrectQuestions = emptyList()
                         currentScreen = "quiz"
                     },
+
                     onGoHome = {
+                        isReviewingIncorrect = false
                         currentScreen = "home"
                     }
                 )
