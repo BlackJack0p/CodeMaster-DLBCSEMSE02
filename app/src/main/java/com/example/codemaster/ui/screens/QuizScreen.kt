@@ -12,12 +12,16 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.codemaster.data.model.QuizQuestion
-import androidx.compose.material3.LinearProgressIndicator
 
+/**
+ * Displays a quiz question, answer options, feedback, and explanations.
+ * Uses callbacks to communicate user actions to MainActivity.
+ */
 @Composable
 fun QuizScreen(
     question: QuizQuestion,
@@ -35,12 +39,13 @@ fun QuizScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
+        // Shows the current question number and total questions.
         Text(
             text = "Question $questionNumber of $totalQuestions",
             style = MaterialTheme.typography.titleMedium
         )
 
+        // Displays progress through the quiz.
         LinearProgressIndicator(
             progress = {
                 if (totalQuestions > 0) {
@@ -52,34 +57,41 @@ fun QuizScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-
+        // Displays the current question.
         Text(
             text = question.question,
             style = MaterialTheme.typography.headlineSmall
         )
 
+        // Displays answer options and records the selected option.
         question.options.forEachIndexed { index, option ->
             OutlinedButton(
                 onClick = { onAnswerSelected(index) },
                 enabled = !answerChecked,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = if (selectedAnswer == index)
+                    contentColor = if (selectedAnswer == index) {
                         MaterialTheme.colorScheme.primary
-                    else
+                    } else {
                         MaterialTheme.colorScheme.onSurface
+                    }
                 )
             ) {
                 Text(option)
             }
         }
 
-
+        // Displays feedback after the answer has been checked.
         if (answerChecked) {
             val correct = selectedAnswer == question.correctAnswer
 
+            // Tells the user whether their answer was correct.
             Text(
-                text = if (correct) "Correct answer!" else "Incorrect answer",
+                text = if (correct) {
+                    "Correct answer!"
+                } else {
+                    "Incorrect answer"
+                },
                 color = if (correct) {
                     MaterialTheme.colorScheme.primary
                 } else {
@@ -88,6 +100,7 @@ fun QuizScreen(
                 style = MaterialTheme.typography.titleMedium
             )
 
+            // Shows the correct answer when the user is incorrect.
             if (!correct) {
                 Text(
                     text = "Correct answer: ${
@@ -98,11 +111,13 @@ fun QuizScreen(
                 )
             }
 
+            // Explains the answer to support learning.
             Text(
                 text = question.explanation,
                 style = MaterialTheme.typography.bodyMedium
             )
 
+            // Moves to the next question or completes the quiz.
             Button(
                 onClick = onNextQuestion,
                 modifier = Modifier.fillMaxWidth()
@@ -112,6 +127,7 @@ fun QuizScreen(
         } else {
             Spacer(modifier = Modifier.height(4.dp))
 
+            // Checks the selected answer when the user taps the button.
             Button(
                 onClick = onCheckAnswer,
                 enabled = selectedAnswer >= 0,
@@ -120,6 +136,6 @@ fun QuizScreen(
                 Text("Check Answer")
             }
         }
-
     }
 }
+

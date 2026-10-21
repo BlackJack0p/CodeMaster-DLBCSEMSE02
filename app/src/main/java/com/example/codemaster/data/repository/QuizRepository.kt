@@ -1,9 +1,14 @@
 package com.example.codemaster.data.repository
 
 import com.example.codemaster.data.model.QuizQuestion
-
+/**
+ * Stores the quiz questions, categories, and difficulty levels
+ * used by the CodeMaster application.
+ */
 object QuizRepository {
 
+    // Questions include the text, answer options, correct answer,
+    // explanation, category, and difficulty level.
     val questions = listOf(
         QuizQuestion(
             "Which keyword declares a read-only variable in Kotlin?",
@@ -119,7 +124,9 @@ object QuizRepository {
         )
     )
 
+    // Categories available for filtering quiz questions.
     val categories = listOf("Mixed", "Kotlin", "Java", "HTML & CSS")
 
+    // Difficulty levels available to the user.
     val difficulties = listOf("Easy", "Medium", "Hard")
 }

@@ -14,6 +14,10 @@ import androidx.compose.runtime.LaunchedEffect
 import com.example.codemaster.data.model.QuizQuestion
 import android.content.Intent
 
+/**
+ * Main entry point of CodeMaster.
+ * Displays the main application interface using Jetpack Compose.
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,42 +28,38 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Controls the app's screens, quiz progress, scoring,
+ * incorrect-answer review, and high-score tracking.
+ */
 @Composable
 fun CodeMasterApp() {
+    // Tracks which screen is currently displayed.
     var currentScreen by remember { mutableStateOf("home") }
+    // Stores the quiz category and difficulty selected by the user.
     var selectedCategory by remember { mutableStateOf("Mixed") }
     var selectedDifficulty by remember { mutableStateOf("Easy") }
+    // Tracks the current question, selected answer, and quiz score.
     var questionIndex by remember { mutableIntStateOf(0) }
     var selectedAnswer by remember { mutableIntStateOf(-1) }
     var answerChecked by remember { mutableStateOf(false) }
     var score by remember { mutableIntStateOf(0) }
+    // Stores questions answered incorrectly for later review.
     var incorrectQuestions by remember {
         mutableStateOf<List<QuizQuestion>>(emptyList())
     }
     var noQuestionsMessage by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    var isReviewingIncorrect by remember {
-        mutableStateOf(false)
-    }
+    var isReviewingIncorrect by remember {mutableStateOf(false)}
 
-    var reviewQuestionIndex by remember {
-        mutableIntStateOf(0)
-    }
+    var reviewQuestionIndex by remember {mutableIntStateOf(0)}
 
-    var reviewScore by remember {
-        mutableIntStateOf(0)
-    }
+    var reviewScore by remember {mutableIntStateOf(0)}
 
-    val preferences = remember(context) {
-        context.getSharedPreferences(
-            "codemaster_prefs",
-            Context.MODE_PRIVATE
-        )
-    }
+    // Saves and retrieves high scores using Android SharedPreferences.
+    val preferences = remember(context) { context.getSharedPreferences("codemaster_prefs", Context.MODE_PRIVATE) }
 
-    var highScorePercent by remember {
-        mutableIntStateOf(0)
-    }
+    var highScorePercent by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(selectedCategory, selectedDifficulty) {
         highScorePercent = preferences.getInt(
@@ -68,6 +68,7 @@ fun CodeMasterApp() {
         )
     }
 
+    // Filters questions according to the selected category and difficulty.
     val activeQuestions = QuizRepository.questions.filter { question ->
         (selectedCategory == "Mixed" ||
                 question.category == selectedCategory) &&
@@ -84,6 +85,7 @@ fun CodeMasterApp() {
         if (isReviewingIncorrect) reviewQuestionIndex else questionIndex
     )
 
+    // Displays the home, quiz, or result screen based on app state.
     when (currentScreen) {
         "home" -> {
             HomeScreen(
@@ -115,6 +117,7 @@ fun CodeMasterApp() {
                     }
                 },
 
+                // Opens AboutActivity to display information about CodeMaster.
                 onAboutClick = {
                     val intent = Intent(context, AboutActivity::class.java)
                     context.startActivity(intent)
@@ -139,6 +142,7 @@ fun CodeMasterApp() {
                         selectedAnswer = answer
                     },
 
+                    // Checks the selected answer, updates the score, and records mistakes.
                     onCheckAnswer = {
                         if (!answerChecked && currentQuestion != null) {
                             if (selectedAnswer == currentQuestion.correctAnswer) {
@@ -155,6 +159,7 @@ fun CodeMasterApp() {
                         }
                     },
 
+                    // Advances the quiz or review and saves the final quiz percentage.
                     onNextQuestion = {
                         if (isReviewingIncorrect) {
                             // Move to the next question in the review

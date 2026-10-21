@@ -15,6 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+/**
+ * Displays the quiz results, percentage score, personal best,
+ * and options to review mistakes, replay, or return home.
+ */
 @Composable
 fun ResultScreen(
     score: Int,
@@ -32,6 +36,7 @@ fun ResultScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        // Displays the completion heading.
         Text(
             text = "Quiz Complete!",
             style = MaterialTheme.typography.headlineMedium
@@ -39,6 +44,7 @@ fun ResultScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Shows the number of correct answers.
         Text(
             text = "Your score: $score / $totalQuestions",
             style = MaterialTheme.typography.titleLarge
@@ -46,6 +52,7 @@ fun ResultScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Calculates and displays the percentage achieved.
         Text(
             text = if (totalQuestions > 0) {
                 "You got ${score * 100 / totalQuestions}% correct."
@@ -56,10 +63,12 @@ fun ResultScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Displays the user's saved personal-best percentage.
         Text(text = "Personal Best: $highScorePercent%")
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // Offers revision when the user has incorrect answers.
         if (incorrectCount > 0) {
             Button(
                 onClick = onReviewIncorrect,
@@ -71,6 +80,7 @@ fun ResultScreen(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
+        // Allows the user to start the quiz again.
         Button(
             onClick = onPlayAgain,
             modifier = Modifier.fillMaxWidth()
@@ -80,6 +90,7 @@ fun ResultScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Returns the user to the home screen.
         Button(
             onClick = onGoHome,
             modifier = Modifier.fillMaxWidth()
