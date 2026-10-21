@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+
 @Composable
 fun HomeScreen(
     categories: List<String>,
@@ -24,7 +25,8 @@ fun HomeScreen(
     onCategorySelected: (String) -> Unit,
     onDifficultySelected: (String) -> Unit,
     onStartQuiz: () -> Unit,
-    noQuestionsMessage: Boolean
+    noQuestionsMessage: Boolean,
+    onAboutClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -97,6 +99,14 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Start Quiz")
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = onAboutClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("About CodeMaster")
         }
     }
 }

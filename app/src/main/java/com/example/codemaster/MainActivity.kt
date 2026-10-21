@@ -12,6 +12,7 @@ import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import com.example.codemaster.data.model.QuizQuestion
+import android.content.Intent
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,7 +95,6 @@ fun CodeMasterApp() {
                 onDifficultySelected = { selectedDifficulty = it },
                 noQuestionsMessage = noQuestionsMessage,
 
-
                 onStartQuiz = {
                     val matchingQuestions = QuizRepository.questions.filter { question ->
                         (selectedCategory == "Mixed" ||
@@ -113,9 +113,12 @@ fun CodeMasterApp() {
                     } else {
                         noQuestionsMessage = true
                     }
+                },
+
+                onAboutClick = {
+                    val intent = Intent(context, AboutActivity::class.java)
+                    context.startActivity(intent)
                 }
-
-
             )
         }
 
